@@ -14,6 +14,7 @@ import android.view.Gravity
 import android.view.KeyEvent
 import android.view.View
 import android.view.WindowManager
+import android.widget.FrameLayout
 import android.widget.GridLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
@@ -69,7 +70,7 @@ class MainActivity : Activity() {
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(38, 20, 38, 15)
-            setBackgroundColor(bg)
+            setBackgroundColor(Color.TRANSPARENT)
         }
 
         val top = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
@@ -118,7 +119,19 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER
         }, LinearLayout.LayoutParams(-1, 25))
 
-        setContentView(root)
+        val screen = FrameLayout(this)
+        val wallpaper = ImageView(this).apply {
+            setImageResource(com.iingstd.launcher.R.drawable.iing_wallpaper)
+            scaleType = ImageView.ScaleType.CENTER_CROP
+            alpha = 0.78f
+        }
+        screen.addView(wallpaper, FrameLayout.LayoutParams(-1, -1))
+        val shade = View(this).apply {
+            setBackgroundColor(Color.argb(92, 5, 13, 27))
+        }
+        screen.addView(shade, FrameLayout.LayoutParams(-1, -1))
+        screen.addView(root, FrameLayout.LayoutParams(-1, -1))
+        setContentView(screen)
         loadApps()
     }
 
