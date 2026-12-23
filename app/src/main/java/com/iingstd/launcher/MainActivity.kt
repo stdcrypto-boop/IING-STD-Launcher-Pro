@@ -10,6 +10,7 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.LinearGradient
 import android.graphics.Paint
+import android.graphics.RadialGradient
 import android.graphics.Shader
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
@@ -56,8 +57,12 @@ class MainActivity : Activity() {
             val w = width.toFloat()
             val h = height.toFloat()
             paint.shader = LinearGradient(0f, 0f, w, h,
-                intArrayOf(Color.rgb(39, 24, 38), Color.rgb(174, 82, 47), Color.rgb(31, 27, 43)),
-                null, Shader.TileMode.CLAMP)
+                intArrayOf(Color.rgb(18, 18, 39), Color.rgb(94, 37, 56), Color.rgb(224, 104, 62), Color.rgb(31, 23, 48)),
+                floatArrayOf(0f, 0.34f, 0.68f, 1f), Shader.TileMode.CLAMP)
+            canvas.drawRect(0f, 0f, w, h, paint)
+            paint.shader = RadialGradient(w * 0.78f, h * 0.12f, w * 0.58f, intArrayOf(Color.argb(245, 255, 231, 174), Color.argb(170, 255, 154, 91), Color.argb(0, 255, 130, 75)), null, Shader.TileMode.CLAMP)
+            canvas.drawRect(0f, 0f, w, h, paint)
+            paint.shader = RadialGradient(w * 0.12f, h * 0.90f, w * 0.62f, intArrayOf(Color.argb(190, 150, 51, 79), Color.argb(0, 150, 51, 79)), null, Shader.TileMode.CLAMP)
             canvas.drawRect(0f, 0f, w, h, paint)
             paint.shader = null
             paint.style = Paint.Style.FILL
@@ -131,8 +136,20 @@ class MainActivity : Activity() {
         searchBar.addView(text("⌕", 27f, white, true))
         searchBar.addView(text("  Search movies, TV and more", 15f, Color.rgb(242, 220, 198)))
         top.addView(searchBar, LinearLayout.LayoutParams(0, 48, 1f))
-        clock = text("", 18f, white, true).apply { gravity = Gravity.CENTER }
-        top.addView(clock, LinearLayout.LayoutParams(-2, 48).apply { leftMargin = 24 })
+        clock = text("", 16f, white, true).apply { gravity = Gravity.CENTER }
+        top.addView(clock, LinearLayout.LayoutParams(-2, 48).apply { leftMargin = 18 })
+        val brand = TextView(this).apply {
+            text = "IING STD"
+            textSize = 17f
+            letterSpacing = 0.12f
+            setTextColor(Color.rgb(255, 226, 177))
+            setTypeface(Typeface.create("sans-serif-black", Typeface.BOLD))
+            gravity = Gravity.CENTER
+            setPadding(18, 0, 18, 0)
+            background = shape(Color.argb(95, 45, 25, 38), Color.argb(175, 255, 218, 160), 22f)
+            elevation = 5f
+        }
+        top.addView(brand, LinearLayout.LayoutParams(-2, 42).apply { leftMargin = 18 })
         root.addView(top)
         updateClock()
         root.addView(text("VIDEO", 13f, white, true), LinearLayout.LayoutParams(-1, 27).apply { topMargin = 13 })
