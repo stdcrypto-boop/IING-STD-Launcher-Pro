@@ -21,6 +21,7 @@ import android.view.View
 import android.view.WindowManager
 import android.widget.FrameLayout
 import android.widget.GridLayout
+import android.widget.HorizontalScrollView
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
@@ -42,6 +43,7 @@ class MainActivity : Activity() {
     private lateinit var clock: TextView
     private lateinit var count: TextView
     private lateinit var categoryBar: LinearLayout
+    private lateinit var videoRow: LinearLayout
     private val apps = mutableListOf<ResolveInfo>()
     private var selectedCategory = "Semua"
     private val categories = listOf("Semua", "TV & Live", "Video", "Musik", "Browser", "Sistem")
@@ -54,14 +56,14 @@ class MainActivity : Activity() {
             val w = width.toFloat()
             val h = height.toFloat()
             paint.shader = LinearGradient(0f, 0f, w, h,
-                intArrayOf(Color.rgb(7, 17, 34), Color.rgb(17, 43, 70), Color.rgb(9, 22, 42)),
+                intArrayOf(Color.rgb(39, 24, 38), Color.rgb(174, 82, 47), Color.rgb(31, 27, 43)),
                 null, Shader.TileMode.CLAMP)
             canvas.drawRect(0f, 0f, w, h, paint)
             paint.shader = null
             paint.style = Paint.Style.FILL
-            paint.color = Color.argb(38, 55, 145, 190)
+            paint.color = Color.argb(92, 255, 190, 92)
             canvas.drawCircle(w * 0.88f, h * 0.16f, w * 0.38f, paint)
-            paint.color = Color.argb(24, 225, 184, 112)
+            paint.color = Color.argb(62, 226, 92, 64)
             canvas.drawCircle(w * 0.08f, h * 0.92f, w * 0.34f, paint)
             paint.style = Paint.Style.STROKE
             paint.strokeWidth = 2f
@@ -77,7 +79,8 @@ class MainActivity : Activity() {
         return when {
             "smarttube" in id -> 0
             "youtube" in id -> 1
-            "netflix" in id -> 2
+            "cloudstream" in id -> 2
+            "netflix" in id -> 3
             "moviebox" in id -> 3
             "iptv" in id || "vidio" in id || "live tv" in id -> 4
             "chrome" in id || "browser" in id -> 5
@@ -114,63 +117,49 @@ class MainActivity : Activity() {
     private fun buildScreen() {
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(38, 20, 38, 15)
+            setPadding(34, 18, 34, 14)
             setBackgroundColor(Color.TRANSPARENT)
         }
-
         val top = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
-        val brand = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        brand.addView(text("IING  /  TV", 24f, white, true))
-        brand.addView(text("YOUR ENTERTAINMENT SPACE", 9f, gold, true))
-        top.addView(brand, LinearLayout.LayoutParams(0, 58, 1f))
-        clock = text("", 14f, muted, true)
-        top.addView(clock)
+        val searchBar = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(18, 0, 18, 0)
+            background = shape(Color.argb(82, 25, 25, 35), Color.argb(90, 255, 224, 183), 28f)
+            isFocusable = true
+        }
+        searchBar.addView(text("⌕", 27f, white, true))
+        searchBar.addView(text("  Search movies, TV and more", 15f, Color.rgb(242, 220, 198)))
+        top.addView(searchBar, LinearLayout.LayoutParams(0, 48, 1f))
+        clock = text("", 18f, white, true).apply { gravity = Gravity.CENTER }
+        top.addView(clock, LinearLayout.LayoutParams(-2, 48).apply { leftMargin = 24 })
         root.addView(top)
         updateClock()
-
-        val hero = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding(24, 14, 24, 14)
-            background = shape(panel, Color.rgb(37, 59, 83), 22f)
-        }
-        val heroText = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        heroText.addView(text("Selamat datang kembali", 23f, white, true))
-        heroText.addView(text("Semua aplikasi hiburanmu, dalam satu layar.", 13f, muted))
-        hero.addView(heroText, LinearLayout.LayoutParams(0, -2, 1f))
-        val mark = text("IING", 25f, gold, true).apply { gravity = Gravity.CENTER }
-        hero.addView(mark, LinearLayout.LayoutParams(92, 62))
-        root.addView(hero, LinearLayout.LayoutParams(-1, 94).apply { topMargin = 12; bottomMargin = 15 })
-
+        root.addView(text("VIDEO", 13f, white, true), LinearLayout.LayoutParams(-1, 27).apply { topMargin = 13 })
+        val videoScroll = HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false }
+        videoRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+        videoScroll.addView(videoRow)
+        root.addView(videoScroll, LinearLayout.LayoutParams(-1, 104).apply { bottomMargin = 12 })
         val section = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
-        section.addView(text("APLIKASI", 12f, gold, true), LinearLayout.LayoutParams(0, 28, 1f))
-        count = text("", 11f, muted)
+        section.addView(text("APPS", 15f, white, true), LinearLayout.LayoutParams(0, 27, 1f))
+        count = text("", 11f, white, true)
         section.addView(count)
         root.addView(section)
-
-        categoryBar = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-        }
-        root.addView(categoryBar, LinearLayout.LayoutParams(-1, 46).apply { bottomMargin = 7 })
+        categoryBar = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+        root.addView(categoryBar, LinearLayout.LayoutParams(-1, 38).apply { bottomMargin = 5 })
         renderCategories()
-
         val scroll = ScrollView(this).apply { isFillViewport = true }
-        grid = GridLayout(this).apply { columnCount = 4; useDefaultMargins = false }
+        grid = GridLayout(this).apply { columnCount = 6; useDefaultMargins = false }
         scroll.addView(grid)
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
-
-        root.addView(text("ARAH  •  PILIH APLIKASI     OK  •  BUKA     TAHAN OK  •  KELOLA", 10f, muted).apply {
-            gravity = Gravity.CENTER
-        }, LinearLayout.LayoutParams(-1, 25))
-
+        root.addView(text("PILIH DENGAN TOMBOL ARAH  •  OK UNTUK MEMBUKA  •  TAHAN OK UNTUK KELOLA", 10f, Color.rgb(250, 229, 211)).apply { gravity = Gravity.CENTER }, LinearLayout.LayoutParams(-1, 22))
         val screen = FrameLayout(this)
         screen.addView(PremiumBackground(this), FrameLayout.LayoutParams(-1, -1))
+        screen.addView(View(this).apply { setBackgroundColor(Color.argb(42, 22, 12, 22)) }, FrameLayout.LayoutParams(-1, -1))
         screen.addView(root, FrameLayout.LayoutParams(-1, -1))
         setContentView(screen)
         loadApps()
     }
-
     private fun updateClock() {
         clock.text = SimpleDateFormat("EEE, dd MMM  •  HH:mm", Locale("id", "ID")).format(Date())
         clock.postDelayed({ if (!isFinishing) updateClock() }, 30_000)
@@ -233,7 +222,27 @@ class MainActivity : Activity() {
         }
     }
 
+    private fun renderVideoApps() {
+        videoRow.removeAllViews()
+        val favourites = apps.filter { appPriority(it) < 4 }.distinctBy { it.activityInfo.packageName }.take(5)
+        favourites.forEach { info ->
+            val tile = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER; setPadding(12, 8, 12, 8)
+                background = shape(Color.argb(210, 35, 35, 48), Color.argb(90, 255, 222, 184), 14f)
+                isFocusable = true; isClickable = true
+                setOnClickListener { openApp(info) }
+                setOnLongClickListener { showAppMenu(info); true }
+                onFocusChangeListener = View.OnFocusChangeListener { v, focused ->
+                    v.background = shape(if (focused) Color.rgb(88, 69, 76) else Color.argb(210, 35, 35, 48), if (focused) gold else Color.argb(90, 255, 222, 184), 14f)
+                }
+            }
+            tile.addView(ImageView(this).apply { setImageDrawable(info.loadIcon(packageManager)); scaleType = ImageView.ScaleType.FIT_CENTER }, LinearLayout.LayoutParams(48, 48))
+            tile.addView(TextView(this).apply { text = info.loadLabel(packageManager); textSize = 13f; setTextColor(white); setTypeface(typeface, Typeface.BOLD); gravity = Gravity.CENTER; maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END }, LinearLayout.LayoutParams(94, -2).apply { leftMargin = 8 })
+            videoRow.addView(tile, LinearLayout.LayoutParams(156, 76).apply { rightMargin = 8 })
+        }
+    }
     private fun renderApps() {
+        renderVideoApps()
         grid.removeAllViews()
         val visible = apps.filter { selectedCategory == "Semua" || categoryOf(it) == selectedCategory }
         count.text = "${visible.size} APLIKASI"
@@ -260,10 +269,10 @@ class MainActivity : Activity() {
                 setImageDrawable(info.loadIcon(packageManager))
                 scaleType = ImageView.ScaleType.FIT_CENTER
             }
-            tile.addView(icon, LinearLayout.LayoutParams(82, 82))
+            tile.addView(icon, LinearLayout.LayoutParams(62, 62))
             tile.addView(TextView(this).apply {
                 text = info.loadLabel(packageManager)
-                textSize = 14f
+                textSize = 12f
                 setTextColor(white)
                 gravity = Gravity.CENTER
                 maxLines = 1
@@ -277,7 +286,7 @@ class MainActivity : Activity() {
             }
             val lp = GridLayout.LayoutParams().apply {
                 width = 0
-                height = 150
+                height = 116
                 columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f)
                 setMargins(6, 6, 6, 6)
             }
