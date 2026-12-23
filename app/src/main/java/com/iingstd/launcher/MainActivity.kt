@@ -348,3 +348,4 @@ class MainActivity : Activity() {
             loadApps()
         }
     }
+}
