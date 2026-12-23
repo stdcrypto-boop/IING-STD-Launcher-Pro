@@ -1,13 +1,17 @@
 package com.iingstd.launcher
 
 import android.app.Activity
+import android.app.AlertDialog
+import android.content.ComponentName
 import android.content.Intent
 import android.content.pm.ResolveInfo
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
+import android.net.Uri
 import android.os.Bundle
 import android.view.Gravity
+import android.view.KeyEvent
 import android.view.View
 import android.view.WindowManager
 import android.widget.GridLayout
@@ -15,65 +19,105 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import android.widget.Toast
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
 class MainActivity : Activity() {
-    private val navy = Color.rgb(15, 25, 40)
-    private val card = Color.rgb(31, 48, 69)
-    private val gold = Color.rgb(213, 177, 105)
-    private val white = Color.rgb(245, 247, 250)
+    private val bg = Color.rgb(9, 16, 29)
+    private val panel = Color.rgb(19, 31, 49)
+    private val tileColor = Color.rgb(25, 41, 62)
+    private val blue = Color.rgb(42, 76, 111)
+    private val gold = Color.rgb(220, 184, 112)
+    private val white = Color.rgb(242, 246, 252)
+    private val muted = Color.rgb(157, 174, 195)
     private lateinit var grid: GridLayout
     private lateinit var clock: TextView
+    private lateinit var count: TextView
+    private lateinit var categoryBar: LinearLayout
     private val apps = mutableListOf<ResolveInfo>()
+    private var selectedCategory = "Semua"
+    private val categories = listOf("Semua", "TV & Live", "Video", "Musik", "Browser", "Sistem")
+    private val hiddenPrefs by lazy { getSharedPreferences("iing_hidden_apps", MODE_PRIVATE) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         window.setFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN, WindowManager.LayoutParams.FLAG_FULLSCREEN)
+        @Suppress("DEPRECATION")
         window.decorView.systemUiVisibility = (View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or View.SYSTEM_UI_FLAG_FULLSCREEN or View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY)
-        makeHome()
+        buildScreen()
     }
 
-    private fun rounded(color: Int, border: Int = Color.TRANSPARENT): GradientDrawable = GradientDrawable().apply {
-        setColor(color); cornerRadius = 20f
-        if (border != Color.TRANSPARENT) setStroke(3, border)
-    }
+    private fun shape(color: Int, stroke: Int = Color.TRANSPARENT, radius: Float = 18f): GradientDrawable =
+        GradientDrawable().apply {
+            setColor(color)
+            cornerRadius = radius
+            if (stroke != Color.TRANSPARENT) setStroke(3, stroke)
+        }
 
-    private fun label(value: String, size: Float, color: Int, bold: Boolean = false): TextView = TextView(this).apply {
-        text = value; textSize = size; setTextColor(color); gravity = Gravity.CENTER_VERTICAL
-        if (bold) setTypeface(typeface, Typeface.BOLD)
-    }
+    private fun text(value: String, size: Float, color: Int, bold: Boolean = false): TextView =
+        TextView(this).apply {
+            text = value
+            textSize = size
+            setTextColor(color)
+            gravity = Gravity.CENTER_VERTICAL
+            if (bold) setTypeface(typeface, Typeface.BOLD)
+        }
 
-    private fun makeHome() {
+    private fun buildScreen() {
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(42, 22, 42, 18)
-            setBackgroundColor(navy)
+            setPadding(38, 20, 38, 15)
+            setBackgroundColor(bg)
         }
-        val header = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
-        header.addView(label("IING TV", 25f, white, true), LinearLayout.LayoutParams(0, 54, 1f))
-        clock = label("", 14f, 0xffb8c6d8.toInt())
-        header.addView(clock)
-        root.addView(header)
+
+        val top = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
+        val brand = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        brand.addView(text("IING  /  TV", 24f, white, true))
+        brand.addView(text("YOUR ENTERTAINMENT SPACE", 9f, gold, true))
+        top.addView(brand, LinearLayout.LayoutParams(0, 58, 1f))
+        clock = text("", 14f, muted, true)
+        top.addView(clock)
+        root.addView(top)
         updateClock()
 
         val hero = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
+            orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(25, 12, 25, 12)
-            background = rounded(Color.rgb(35, 56, 80))
+            setPadding(24, 14, 24, 14)
+            background = shape(panel, Color.rgb(37, 59, 83), 22f)
         }
-        hero.addView(label("Selamat Datang", 27f, white, true))
-        hero.addView(label("Semua hiburan dalam satu tempat", 15f, 0xffc8d3e0.toInt()))
-        root.addView(hero, LinearLayout.LayoutParams(-1, 104).apply { bottomMargin = 18 })
+        val heroText = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        heroText.addView(text("Selamat datang kembali", 23f, white, true))
+        heroText.addView(text("Semua aplikasi hiburanmu, dalam satu layar.", 13f, muted))
+        hero.addView(heroText, LinearLayout.LayoutParams(0, -2, 1f))
+        val mark = text("IING", 25f, gold, true).apply { gravity = Gravity.CENTER }
+        hero.addView(mark, LinearLayout.LayoutParams(92, 62))
+        root.addView(hero, LinearLayout.LayoutParams(-1, 94).apply { topMargin = 12; bottomMargin = 15 })
 
-        root.addView(label("APLIKASI", 13f, gold, true), LinearLayout.LayoutParams(-1, 32))
-        val scroll = ScrollView(this)
+        val section = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
+        section.addView(text("APLIKASI", 12f, gold, true), LinearLayout.LayoutParams(0, 28, 1f))
+        count = text("", 11f, muted)
+        section.addView(count)
+        root.addView(section)
+
+        categoryBar = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        root.addView(categoryBar, LinearLayout.LayoutParams(-1, 46).apply { bottomMargin = 7 })
+        renderCategories()
+
+        val scroll = ScrollView(this).apply { isFillViewport = true }
         grid = GridLayout(this).apply { columnCount = 5; useDefaultMargins = false }
         scroll.addView(grid)
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
-        root.addView(label("Pilih dengan tombol arah • OK untuk membuka", 11f, 0xff8293a8.toInt()).apply { gravity = Gravity.CENTER }, LinearLayout.LayoutParams(-1, 25))
+
+        root.addView(text("ARAH  •  PILIH APLIKASI     OK  •  BUKA     TAHAN OK  •  KELOLA", 10f, muted).apply {
+            gravity = Gravity.CENTER
+        }, LinearLayout.LayoutParams(-1, 25))
+
         setContentView(root)
         loadApps()
     }
@@ -83,47 +127,179 @@ class MainActivity : Activity() {
         clock.postDelayed({ if (!isFinishing) updateClock() }, 30_000)
     }
 
+    private fun renderCategories() {
+        categoryBar.removeAllViews()
+        categories.forEach { category ->
+            val active = category == selectedCategory
+            val chip = TextView(this).apply {
+                text = category
+                textSize = 12f
+                setTypeface(typeface, Typeface.BOLD)
+                setTextColor(if (active) bg else muted)
+                gravity = Gravity.CENTER
+                setPadding(15, 0, 15, 0)
+                background = shape(if (active) gold else panel, if (active) gold else Color.rgb(42, 58, 78), 24f)
+                isFocusable = true
+                isClickable = true
+                setOnClickListener {
+                    selectedCategory = category
+                    renderCategories()
+                    renderApps()
+                }
+                onFocusChangeListener = View.OnFocusChangeListener { v, focused ->
+                    if (focused && !active) v.background = shape(blue, gold, 24f)
+                    else if (!focused && !active) v.background = shape(panel, Color.rgb(42, 58, 78), 24f)
+                }
+            }
+            categoryBar.addView(chip, LinearLayout.LayoutParams(-2, 34).apply { rightMargin = 8 })
+        }
+    }
+
     @Suppress("DEPRECATION")
     private fun loadApps() {
         val pm = packageManager
-        val tvIntent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LEANBACK_LAUNCHER)
         val found = LinkedHashMap<String, ResolveInfo>()
-        pm.queryIntentActivities(tvIntent, 0).forEach { found[it.activityInfo.packageName] = it }
-        val appIntent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
-        pm.queryIntentActivities(appIntent, 0).forEach { found.putIfAbsent(it.activityInfo.packageName, it) }
+        val leanback = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LEANBACK_LAUNCHER)
+        pm.queryIntentActivities(leanback, 0).forEach { found[it.activityInfo.packageName] = it }
+        val launcher = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+        pm.queryIntentActivities(launcher, 0).forEach { found.putIfAbsent(it.activityInfo.packageName, it) }
         apps.clear()
-        apps.addAll(found.values.filter { it.activityInfo.packageName != packageName }.sortedBy { it.loadLabel(pm).toString().lowercase(Locale.ROOT) })
+        apps.addAll(found.values.filter {
+            it.activityInfo.packageName != packageName &&
+                !hiddenPrefs.getBoolean(it.activityInfo.packageName, false)
+        }.sortedBy { it.loadLabel(pm).toString().lowercase(Locale.ROOT) })
+        renderApps()
+    }
+
+    private fun categoryOf(info: ResolveInfo): String {
+        val p = info.activityInfo.packageName.lowercase(Locale.ROOT)
+        val n = info.loadLabel(packageManager).toString().lowercase(Locale.ROOT)
+        return when {
+            listOf("tv", "iptv", "live", "trans", "vidio", "vision", "tivimate").any { p.contains(it) || n.contains(it) } -> "TV & Live"
+            listOf("youtube", "netflix", "movie", "video", "stream", "vlc", "player").any { p.contains(it) || n.contains(it) } -> "Video"
+            listOf("music", "spotify", "audio", "radio", "sound").any { p.contains(it) || n.contains(it) } -> "Musik"
+            listOf("browser", "chrome", "firefox", "webview", "opera").any { p.contains(it) || n.contains(it) } -> "Browser"
+            listOf("setting", "manager", "remote", "keyboard", "launcher", "file", "system", "droid").any { p.contains(it) || n.contains(it) } -> "Sistem"
+            else -> "Semua"
+        }
+    }
+
+    private fun renderApps() {
         grid.removeAllViews()
-        apps.forEach { info ->
+        val visible = apps.filter { selectedCategory == "Semua" || categoryOf(it) == selectedCategory }
+        count.text = "${visible.size} APLIKASI"
+        visible.forEach { info ->
             val tile = LinearLayout(this).apply {
-                orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER
-                setPadding(8, 10, 8, 8); background = rounded(card)
-                isFocusable = true; isClickable = true
-                onFocusChangeListener = View.OnFocusChangeListener { v, focused -> v.background = rounded(if (focused) Color.rgb(48, 69, 94) else card, if (focused) gold else Color.TRANSPARENT) }
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER
+                setPadding(8, 10, 8, 8)
+                background = shape(tileColor, Color.rgb(37, 57, 80), 18f)
+                isFocusable = true
+                isClickable = true
+                onFocusChangeListener = View.OnFocusChangeListener { v, focused ->
+                    v.background = shape(if (focused) blue else tileColor, if (focused) gold else Color.rgb(37, 57, 80), 18f)
+                    v.scaleX = if (focused) 1.035f else 1f
+                    v.scaleY = if (focused) 1.035f else 1f
+                }
                 setOnClickListener { openApp(info) }
+                setOnLongClickListener {
+                    showAppMenu(info)
+                    true
+                }
             }
-            val icon = ImageView(this).apply { setImageDrawable(info.loadIcon(pm)); scaleType = ImageView.ScaleType.FIT_CENTER }
-            tile.addView(icon, LinearLayout.LayoutParams(52, 52))
+            val icon = ImageView(this).apply {
+                setImageDrawable(info.loadIcon(packageManager))
+                scaleType = ImageView.ScaleType.FIT_CENTER
+            }
+            tile.addView(icon, LinearLayout.LayoutParams(58, 58))
             tile.addView(TextView(this).apply {
-                text = info.loadLabel(pm); textSize = 13f; setTextColor(white); gravity = Gravity.CENTER
-                maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END
-            }, LinearLayout.LayoutParams(-1, 29))
+                text = info.loadLabel(packageManager)
+                textSize = 12f
+                setTextColor(white)
+                gravity = Gravity.CENTER
+                maxLines = 1
+                ellipsize = android.text.TextUtils.TruncateAt.END
+            }, LinearLayout.LayoutParams(-1, 30))
+            tile.setOnKeyListener { _, keyCode, event ->
+                if (keyCode == KeyEvent.KEYCODE_DPAD_CENTER && event.action == KeyEvent.ACTION_DOWN && event.repeatCount > 0) {
+                    showAppMenu(info)
+                    true
+                } else false
+            }
             val lp = GridLayout.LayoutParams().apply {
-                width = 0; height = 105
+                width = 0
+                height = 116
                 columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f)
                 setMargins(6, 6, 6, 6)
             }
             grid.addView(tile, lp)
         }
-        if (apps.isEmpty()) grid.addView(label("Belum ada aplikasi yang terdeteksi", 16f, white))
-        if (grid.childCount > 0) grid.getChildAt(0).requestFocus()
+        if (visible.isEmpty()) {
+            grid.addView(text("Tidak ada aplikasi di kategori ini.", 16f, muted))
+        } else if (grid.childCount > 0) {
+            grid.getChildAt(0).requestFocus()
+        }
     }
 
     private fun openApp(info: ResolveInfo) {
         val intent = Intent(Intent.ACTION_MAIN).apply {
-            component = android.content.ComponentName(info.activityInfo.packageName, info.activityInfo.name)
+            component = ComponentName(info.activityInfo.packageName, info.activityInfo.name)
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
-        try { startActivity(intent) } catch (_: Exception) { }
+        try { startActivity(intent) } catch (_: Exception) {
+            Toast.makeText(this, "Aplikasi tidak dapat dibuka", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun showAppMenu(info: ResolveInfo) {
+        val pkg = info.activityInfo.packageName
+        val label = info.loadLabel(packageManager).toString()
+        val options = mutableListOf("Buka aplikasi", "Info aplikasi", "Sembunyikan dari launcher")
+        val isSystem = (info.activityInfo.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_SYSTEM) != 0
+        if (!isSystem) options.add("Uninstall aplikasi")
+        AlertDialog.Builder(this)
+            .setTitle(label)
+            .setItems(options.toTypedArray()) { _, which ->
+                when (options[which]) {
+                    "Buka aplikasi" -> openApp(info)
+                    "Info aplikasi" -> openAppInfo(pkg)
+                    "Sembunyikan dari launcher" -> {
+                        hiddenPrefs.edit().putBoolean(pkg, true).apply()
+                        loadApps()
+                        Toast.makeText(this, "Aplikasi disembunyikan", Toast.LENGTH_SHORT).show()
+                    }
+                    "Uninstall aplikasi" -> confirmUninstall(pkg, label)
+                }
+            }
+            .setNegativeButton("Batal", null)
+            .show()
+    }
+
+    private fun openAppInfo(pkg: String) {
+        try {
+            startActivity(Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$pkg")))
+        } catch (_: Exception) {
+            Toast.makeText(this, "Info aplikasi tidak tersedia", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun confirmUninstall(pkg: String, label: String) {
+        AlertDialog.Builder(this)
+            .setTitle("Hapus aplikasi?")
+            .setMessage("Android akan membuka konfirmasi untuk menghapus $label.")
+            .setNegativeButton("Batal", null)
+            .setPositiveButton("Lanjutkan") { _, _ ->
+                try {
+                    startActivity(Intent(Intent.ACTION_DELETE, Uri.parse("package:$pkg")))
+                } catch (_: Exception) {
+                    openAppInfo(pkg)
+                }
+            }
+            .show()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (::grid.isInitialized) loadApps()
     }
 }
