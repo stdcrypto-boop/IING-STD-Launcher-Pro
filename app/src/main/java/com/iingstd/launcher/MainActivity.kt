@@ -100,7 +100,7 @@ class MainActivity : Activity() {
             paint.typeface = Typeface.create("sans-serif-black", Typeface.BOLD)
             paint.textSize = h * .065f
             paint.setShadowLayer(8f, 2f, 3f, Color.argb(150, 0, 25, 40))
-            canvas.drawText("IING STD", w * .91f, h * .39f, paint)
+            canvas.drawText("IING STD", w * .94f, h * .25f, paint)
             paint.clearShadowLayer()
         }
     }
