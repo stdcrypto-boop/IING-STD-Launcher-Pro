@@ -3,9 +3,14 @@ package com.iingstd.launcher
 import android.app.Activity
 import android.app.AlertDialog
 import android.content.ComponentName
+import android.content.Context
 import android.content.Intent
 import android.content.pm.ResolveInfo
+import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.LinearGradient
+import android.graphics.Paint
+import android.graphics.Shader
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.net.Uri
@@ -41,6 +46,46 @@ class MainActivity : Activity() {
     private var selectedCategory = "Semua"
     private val categories = listOf("Semua", "TV & Live", "Video", "Musik", "Browser", "Sistem")
     private val hiddenPrefs by lazy { getSharedPreferences("iing_hidden_apps", MODE_PRIVATE) }
+
+    private inner class PremiumBackground(context: Context) : View(context) {
+        private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+        override fun onDraw(canvas: Canvas) {
+            super.onDraw(canvas)
+            val w = width.toFloat()
+            val h = height.toFloat()
+            paint.shader = LinearGradient(0f, 0f, w, h,
+                intArrayOf(Color.rgb(7, 17, 34), Color.rgb(17, 43, 70), Color.rgb(9, 22, 42)),
+                null, Shader.TileMode.CLAMP)
+            canvas.drawRect(0f, 0f, w, h, paint)
+            paint.shader = null
+            paint.style = Paint.Style.FILL
+            paint.color = Color.argb(38, 55, 145, 190)
+            canvas.drawCircle(w * 0.88f, h * 0.16f, w * 0.38f, paint)
+            paint.color = Color.argb(24, 225, 184, 112)
+            canvas.drawCircle(w * 0.08f, h * 0.92f, w * 0.34f, paint)
+            paint.style = Paint.Style.STROKE
+            paint.strokeWidth = 2f
+            paint.color = Color.argb(34, 220, 184, 112)
+            canvas.drawCircle(w * 0.88f, h * 0.16f, w * 0.29f, paint)
+            canvas.drawCircle(w * 0.88f, h * 0.16f, w * 0.35f, paint)
+            paint.style = Paint.Style.FILL
+        }
+    }
+
+    private fun appPriority(info: ResolveInfo): Int {
+        val id = (info.activityInfo.packageName + " " + info.loadLabel(packageManager)).lowercase(Locale.ROOT)
+        return when {
+            "smarttube" in id -> 0
+            "youtube" in id -> 1
+            "netflix" in id -> 2
+            "moviebox" in id -> 3
+            "iptv" in id || "vidio" in id || "live tv" in id -> 4
+            "chrome" in id || "browser" in id -> 5
+            "aptoide" in id || "play store" in id -> 6
+            "localsend" in id -> 7
+            else -> 100
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -120,16 +165,7 @@ class MainActivity : Activity() {
         }, LinearLayout.LayoutParams(-1, 25))
 
         val screen = FrameLayout(this)
-        val wallpaper = ImageView(this).apply {
-            setImageResource(com.iingstd.launcher.R.drawable.iing_wallpaper)
-            scaleType = ImageView.ScaleType.CENTER_CROP
-            alpha = 0.68f
-        }
-        screen.addView(wallpaper, FrameLayout.LayoutParams(-1, -1))
-        val shade = View(this).apply {
-            setBackgroundColor(Color.argb(48, 5, 13, 27))
-        }
-        screen.addView(shade, FrameLayout.LayoutParams(-1, -1))
+        screen.addView(PremiumBackground(this), FrameLayout.LayoutParams(-1, -1))
         screen.addView(root, FrameLayout.LayoutParams(-1, -1))
         setContentView(screen)
         loadApps()
@@ -180,7 +216,7 @@ class MainActivity : Activity() {
         apps.addAll(found.values.filter {
             it.activityInfo.packageName != packageName &&
                 !hiddenPrefs.getBoolean(it.activityInfo.packageName, false)
-        }.sortedBy { it.loadLabel(pm).toString().lowercase(Locale.ROOT) })
+        }.sortedWith(compareBy<ResolveInfo> { appPriority(it) }.thenBy { it.loadLabel(pm).toString().lowercase(Locale.ROOT) }))
         renderApps()
     }
 
