@@ -54,22 +54,32 @@ class MainActivity : Activity() {
     private val hiddenPrefs by lazy { getSharedPreferences("iing_hidden_apps", MODE_PRIVATE) }
 
     private inner class PremiumBackground(context: Context) : View(context) {
-        private val photo = context.assets.open("iing_portrait.jpg").use { BitmapFactory.decodeStream(it) }
+        private val photo = runCatching {
+            context.assets.open("iing_portrait.jpg").use { BitmapFactory.decodeStream(it) }
+        }.getOrNull()
         private val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
         override fun onDraw(canvas: Canvas) {
             super.onDraw(canvas)
             val w = width.toFloat()
             val h = height.toFloat()
-            canvas.drawBitmap(photo, null, RectF(0f, 0f, w, h), paint)
-            paint.shader = LinearGradient(0f, 0f, w, h,
-                intArrayOf(Color.argb(88, 3, 15, 27), Color.argb(118, 3, 20, 34), Color.argb(145, 3, 18, 31)),
-                null, Shader.TileMode.CLAMP)
-            canvas.drawRect(0f, 0f, w, h, paint)
-            paint.shader = null
+            if (photo != null) {
+                canvas.drawBitmap(photo, null, RectF(0f, 0f, w, h), paint)
+                paint.shader = LinearGradient(0f, 0f, w, h,
+                    intArrayOf(Color.argb(92, 3, 15, 27), Color.argb(126, 3, 20, 34), Color.argb(150, 3, 18, 31)),
+                    null, Shader.TileMode.CLAMP)
+                canvas.drawRect(0f, 0f, w, h, paint)
+                paint.shader = null
+            } else {
+                paint.shader = LinearGradient(0f, 0f, w, h,
+                    intArrayOf(Color.rgb(5, 35, 57), Color.rgb(12, 91, 125), Color.rgb(8, 25, 48)),
+                    null, Shader.TileMode.CLAMP)
+                canvas.drawRect(0f, 0f, w, h, paint)
+                paint.shader = null
+            }
             paint.style = Paint.Style.FILL
-            paint.color = Color.argb(32, 0, 183, 214)
+            paint.color = Color.argb(35, 0, 183, 214)
             canvas.drawOval(-w * .22f, h * .70f, w * .42f, h * 1.18f, paint)
-            paint.color = Color.argb(28, 255, 153, 48)
+            paint.color = Color.argb(30, 255, 153, 48)
             canvas.drawOval(w * .72f, -h * .18f, w * 1.15f, h * .32f, paint)
             paint.color = Color.rgb(255, 226, 174)
             paint.textAlign = Paint.Align.RIGHT
