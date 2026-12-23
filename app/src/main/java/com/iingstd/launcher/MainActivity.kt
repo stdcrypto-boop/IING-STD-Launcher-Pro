@@ -65,7 +65,7 @@ class MainActivity : Activity() {
             if (photo != null) {
                 canvas.drawBitmap(photo, null, RectF(0f, 0f, w, h), paint)
                 paint.shader = LinearGradient(0f, 0f, w, h,
-                    intArrayOf(Color.argb(92, 3, 15, 27), Color.argb(126, 3, 20, 34), Color.argb(150, 3, 18, 31)),
+                    intArrayOf(Color.argb(42, 3, 15, 27), Color.argb(56, 3, 20, 34), Color.argb(70, 3, 18, 31)),
                     null, Shader.TileMode.CLAMP)
                 canvas.drawRect(0f, 0f, w, h, paint)
                 paint.shader = null
