@@ -10,6 +10,7 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.LinearGradient
 import android.graphics.Paint
+import android.graphics.Path
 import android.graphics.RadialGradient
 import android.graphics.Shader
 import android.graphics.Typeface
@@ -52,30 +53,55 @@ class MainActivity : Activity() {
 
     private inner class PremiumBackground(context: Context) : View(context) {
         private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+        private fun wave(canvas: Canvas, w: Float, h: Float, y: Float, color: Int, thickness: Float, phase: Float) {
+            val path = Path().apply {
+                moveTo(-w * 0.08f, y)
+                cubicTo(w * 0.20f, y + h * phase, w * 0.32f, y - h * phase, w * 0.56f, y + h * 0.02f)
+                cubicTo(w * 0.78f, y + h * phase * 1.4f, w * 0.90f, y - h * phase, w * 1.08f, y + h * 0.01f)
+            }
+            paint.style = Paint.Style.STROKE
+            paint.strokeWidth = thickness
+            paint.strokeCap = Paint.Cap.ROUND
+            paint.color = color
+            canvas.drawPath(path, paint)
+        }
         override fun onDraw(canvas: Canvas) {
             super.onDraw(canvas)
             val w = width.toFloat()
             val h = height.toFloat()
             paint.shader = LinearGradient(0f, 0f, w, h,
-                intArrayOf(Color.rgb(18, 18, 39), Color.rgb(94, 37, 56), Color.rgb(224, 104, 62), Color.rgb(31, 23, 48)),
-                floatArrayOf(0f, 0.34f, 0.68f, 1f), Shader.TileMode.CLAMP)
-            canvas.drawRect(0f, 0f, w, h, paint)
-            paint.shader = RadialGradient(w * 0.78f, h * 0.12f, w * 0.58f, intArrayOf(Color.argb(245, 255, 231, 174), Color.argb(170, 255, 154, 91), Color.argb(0, 255, 130, 75)), null, Shader.TileMode.CLAMP)
-            canvas.drawRect(0f, 0f, w, h, paint)
-            paint.shader = RadialGradient(w * 0.12f, h * 0.90f, w * 0.62f, intArrayOf(Color.argb(190, 150, 51, 79), Color.argb(0, 150, 51, 79)), null, Shader.TileMode.CLAMP)
+                intArrayOf(Color.rgb(0, 151, 190), Color.rgb(0, 75, 99), Color.rgb(0, 48, 66)),
+                null, Shader.TileMode.CLAMP)
             canvas.drawRect(0f, 0f, w, h, paint)
             paint.shader = null
             paint.style = Paint.Style.FILL
-            paint.color = Color.argb(92, 255, 190, 92)
-            canvas.drawCircle(w * 0.88f, h * 0.16f, w * 0.38f, paint)
-            paint.color = Color.argb(62, 226, 92, 64)
-            canvas.drawCircle(w * 0.08f, h * 0.92f, w * 0.34f, paint)
-            paint.style = Paint.Style.STROKE
-            paint.strokeWidth = 2f
-            paint.color = Color.argb(34, 220, 184, 112)
-            canvas.drawCircle(w * 0.88f, h * 0.16f, w * 0.29f, paint)
-            canvas.drawCircle(w * 0.88f, h * 0.16f, w * 0.35f, paint)
+            paint.color = Color.rgb(0, 83, 107)
+            canvas.drawOval(-w * .18f, h * .10f, w * 1.12f, h * .92f, paint)
+            paint.color = Color.argb(105, 0, 137, 169)
+            canvas.drawOval(-w * .15f, h * .48f, w * .48f, h * 1.16f, paint)
+            paint.color = Color.argb(85, 0, 132, 164)
+            canvas.drawOval(w * .52f, h * .58f, w * 1.15f, h * 1.22f, paint)
+            wave(canvas, w, h, h * .12f, Color.rgb(255, 145, 35), h * .115f, .19f)
+            wave(canvas, w, h, h * .17f, Color.rgb(0, 174, 211), h * .055f, .15f)
+            wave(canvas, w, h, h * .20f, Color.rgb(255, 225, 35), h * .022f, .13f)
+            wave(canvas, w, h, h * .91f, Color.rgb(255, 145, 35), h * .085f, .13f)
+            wave(canvas, w, h, h * .95f, Color.rgb(0, 177, 213), h * .06f, .10f)
+            wave(canvas, w, h, h * .98f, Color.rgb(255, 226, 40), h * .018f, .08f)
+            wave(canvas, w, h, h * .28f, Color.argb(125, 110, 218, 237), 2.2f, .12f)
+            wave(canvas, w, h, h * .83f, Color.argb(110, 110, 218, 237), 2f, .10f)
             paint.style = Paint.Style.FILL
+            paint.color = Color.argb(115, 220, 245, 250)
+            for (i in 0..7) {
+                canvas.drawCircle(w * .025f, h * (.34f + i * .026f), 2.2f, paint)
+                canvas.drawCircle(w * (.965f + (i % 2) * .012f), h * (.68f + i * .018f), 2.0f, paint)
+            }
+            paint.color = Color.argb(235, 255, 231, 180)
+            paint.textAlign = Paint.Align.RIGHT
+            paint.typeface = Typeface.create("sans-serif-black", Typeface.BOLD)
+            paint.textSize = h * .065f
+            paint.setShadowLayer(8f, 2f, 3f, Color.argb(150, 0, 25, 40))
+            canvas.drawText("IING STD", w * .91f, h * .39f, paint)
+            paint.clearShadowLayer()
         }
     }
 
@@ -138,18 +164,6 @@ class MainActivity : Activity() {
         top.addView(searchBar, LinearLayout.LayoutParams(0, 48, 1f))
         clock = text("", 16f, white, true).apply { gravity = Gravity.CENTER }
         top.addView(clock, LinearLayout.LayoutParams(-2, 48).apply { leftMargin = 18 })
-        val brand = TextView(this).apply {
-            text = "IING STD"
-            textSize = 17f
-            letterSpacing = 0.12f
-            setTextColor(Color.rgb(255, 226, 177))
-            setTypeface(Typeface.create("sans-serif-black", Typeface.BOLD))
-            gravity = Gravity.CENTER
-            setPadding(18, 0, 18, 0)
-            background = shape(Color.argb(95, 45, 25, 38), Color.argb(175, 255, 218, 160), 22f)
-            elevation = 5f
-        }
-        top.addView(brand, LinearLayout.LayoutParams(-2, 42).apply { leftMargin = 18 })
         root.addView(top)
         updateClock()
         root.addView(text("VIDEO", 13f, white, true), LinearLayout.LayoutParams(-1, 27).apply { topMargin = 13 })
