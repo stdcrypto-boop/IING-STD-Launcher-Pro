@@ -53,7 +53,7 @@ class MainActivity : Activity() {
         }
         val header = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
         header.addView(label("IING TV", 25f, white, true), LinearLayout.LayoutParams(0, 54, 1f))
-        clock = label("", 14f, 0xffb8c6d8)
+        clock = label("", 14f, 0xffb8c6d8.toInt())
         header.addView(clock)
         root.addView(header)
         updateClock()
@@ -65,7 +65,7 @@ class MainActivity : Activity() {
             background = rounded(Color.rgb(35, 56, 80))
         }
         hero.addView(label("Selamat Datang", 27f, white, true))
-        hero.addView(label("Semua hiburan dalam satu tempat", 15f, 0xffc8d3e0))
+        hero.addView(label("Semua hiburan dalam satu tempat", 15f, 0xffc8d3e0.toInt()))
         root.addView(hero, LinearLayout.LayoutParams(-1, 104).apply { bottomMargin = 18 })
 
         root.addView(label("APLIKASI", 13f, gold, true), LinearLayout.LayoutParams(-1, 32))
@@ -73,7 +73,7 @@ class MainActivity : Activity() {
         grid = GridLayout(this).apply { columnCount = 5; useDefaultMargins = false }
         scroll.addView(grid)
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
-        root.addView(label("Pilih dengan tombol arah • OK untuk membuka", 11f, 0xff8293a8).apply { gravity = Gravity.CENTER }, LinearLayout.LayoutParams(-1, 25))
+        root.addView(label("Pilih dengan tombol arah • OK untuk membuka", 11f, 0xff8293a8.toInt()).apply { gravity = Gravity.CENTER }, LinearLayout.LayoutParams(-1, 25))
         setContentView(root)
         loadApps()
     }
