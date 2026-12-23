@@ -317,12 +317,25 @@ class MainActivity : Activity() {
     }
 
     private fun openApp(info: ResolveInfo) {
-        val intent = Intent(Intent.ACTION_MAIN).apply {
-            component = ComponentName(info.activityInfo.packageName, info.activityInfo.name)
-            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        }
-        try { startActivity(intent) } catch (_: Exception) {
-            Toast.makeText(this, "Aplikasi tidak dapat dibuka", Toast.LENGTH_SHORT).show()
+        val pkg = info.activityInfo.packageName
+        try {
+            val launchIntent = packageManager.getLaunchIntentForPackage(pkg)
+                ?: Intent(Intent.ACTION_MAIN).apply {
+                    component = ComponentName(pkg, info.activityInfo.name)
+                    addCategory(Intent.CATEGORY_LAUNCHER)
+                }
+            launchIntent.addFlags(Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED)
+            startActivity(launchIntent)
+        } catch (_: Exception) {
+            try {
+                val explicit = Intent(Intent.ACTION_MAIN).apply {
+                    component = ComponentName(pkg, info.activityInfo.name)
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                }
+                startActivity(explicit)
+            } catch (_: Exception) {
+                Toast.makeText(this, "Aplikasi tidak dapat dibuka. Coba buka dari Info Aplikasi.", Toast.LENGTH_LONG).show()
+            }
         }
     }
 
