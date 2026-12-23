@@ -299,13 +299,26 @@ class MainActivity : Activity() {
     private fun confirmUninstall(pkg: String, label: String) {
         AlertDialog.Builder(this)
             .setTitle("Hapus aplikasi?")
-            .setMessage("Android akan membuka konfirmasi untuk menghapus $label.")
+            .setMessage("Lanjutkan untuk membuka penghapus aplikasi Android. Jika penghapusan tidak tersedia, halaman Info Aplikasi akan dibuka.")
             .setNegativeButton("Batal", null)
             .setPositiveButton("Lanjutkan") { _, _ ->
+                val packageUri = Uri.parse("package:$pkg")
+                val uninstallIntent = Intent(Intent.ACTION_UNINSTALL_PACKAGE).apply {
+                    data = packageUri
+                    putExtra(Intent.EXTRA_RETURN_RESULT, true)
+                }
                 try {
-                    startActivity(Intent(Intent.ACTION_DELETE, Uri.parse("package:$pkg")))
+                    startActivity(uninstallIntent)
+                } catch (_: android.content.ActivityNotFoundException) {
+                    try {
+                        startActivity(Intent(Intent.ACTION_DELETE, packageUri))
+                    } catch (_: Exception) {
+                        openAppInfo(pkg)
+                        Toast.makeText(this, "Gunakan tombol Copot pemasangan di Info Aplikasi jika tersedia", Toast.LENGTH_LONG).show()
+                    }
                 } catch (_: Exception) {
                     openAppInfo(pkg)
+                    Toast.makeText(this, "Penghapusan langsung tidak tersedia. Periksa Info Aplikasi.", Toast.LENGTH_LONG).show()
                 }
             }
             .show()
