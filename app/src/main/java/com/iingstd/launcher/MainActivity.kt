@@ -7,6 +7,8 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.ResolveInfo
 import android.graphics.Canvas
+import android.graphics.BitmapFactory
+import android.graphics.RectF
 import android.graphics.Color
 import android.graphics.LinearGradient
 import android.graphics.Paint
@@ -52,55 +54,29 @@ class MainActivity : Activity() {
     private val hiddenPrefs by lazy { getSharedPreferences("iing_hidden_apps", MODE_PRIVATE) }
 
     private inner class PremiumBackground(context: Context) : View(context) {
-        private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-        private fun wave(canvas: Canvas, w: Float, h: Float, y: Float, color: Int, thickness: Float, phase: Float) {
-            val path = Path().apply {
-                moveTo(-w * 0.08f, y)
-                cubicTo(w * 0.20f, y + h * phase, w * 0.32f, y - h * phase, w * 0.56f, y + h * 0.02f)
-                cubicTo(w * 0.78f, y + h * phase * 1.4f, w * 0.90f, y - h * phase, w * 1.08f, y + h * 0.01f)
-            }
-            paint.style = Paint.Style.STROKE
-            paint.strokeWidth = thickness
-            paint.strokeCap = Paint.Cap.ROUND
-            paint.color = color
-            canvas.drawPath(path, paint)
-        }
+        private val photo = context.assets.open("iing_portrait.jpg").use { BitmapFactory.decodeStream(it) }
+        private val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
         override fun onDraw(canvas: Canvas) {
             super.onDraw(canvas)
             val w = width.toFloat()
             val h = height.toFloat()
+            canvas.drawBitmap(photo, null, RectF(0f, 0f, w, h), paint)
             paint.shader = LinearGradient(0f, 0f, w, h,
-                intArrayOf(Color.rgb(0, 151, 190), Color.rgb(0, 75, 99), Color.rgb(0, 48, 66)),
+                intArrayOf(Color.argb(88, 3, 15, 27), Color.argb(118, 3, 20, 34), Color.argb(145, 3, 18, 31)),
                 null, Shader.TileMode.CLAMP)
             canvas.drawRect(0f, 0f, w, h, paint)
             paint.shader = null
             paint.style = Paint.Style.FILL
-            paint.color = Color.rgb(0, 83, 107)
-            canvas.drawOval(-w * .18f, h * .10f, w * 1.12f, h * .92f, paint)
-            paint.color = Color.argb(105, 0, 137, 169)
-            canvas.drawOval(-w * .15f, h * .48f, w * .48f, h * 1.16f, paint)
-            paint.color = Color.argb(85, 0, 132, 164)
-            canvas.drawOval(w * .52f, h * .58f, w * 1.15f, h * 1.22f, paint)
-            wave(canvas, w, h, h * .12f, Color.rgb(255, 145, 35), h * .115f, .19f)
-            wave(canvas, w, h, h * .17f, Color.rgb(0, 174, 211), h * .055f, .15f)
-            wave(canvas, w, h, h * .20f, Color.rgb(255, 225, 35), h * .022f, .13f)
-            wave(canvas, w, h, h * .91f, Color.rgb(255, 145, 35), h * .085f, .13f)
-            wave(canvas, w, h, h * .95f, Color.rgb(0, 177, 213), h * .06f, .10f)
-            wave(canvas, w, h, h * .98f, Color.rgb(255, 226, 40), h * .018f, .08f)
-            wave(canvas, w, h, h * .28f, Color.argb(125, 110, 218, 237), 2.2f, .12f)
-            wave(canvas, w, h, h * .83f, Color.argb(110, 110, 218, 237), 2f, .10f)
-            paint.style = Paint.Style.FILL
-            paint.color = Color.argb(115, 220, 245, 250)
-            for (i in 0..7) {
-                canvas.drawCircle(w * .025f, h * (.34f + i * .026f), 2.2f, paint)
-                canvas.drawCircle(w * (.965f + (i % 2) * .012f), h * (.68f + i * .018f), 2.0f, paint)
-            }
-            paint.color = Color.argb(235, 255, 231, 180)
+            paint.color = Color.argb(32, 0, 183, 214)
+            canvas.drawOval(-w * .22f, h * .70f, w * .42f, h * 1.18f, paint)
+            paint.color = Color.argb(28, 255, 153, 48)
+            canvas.drawOval(w * .72f, -h * .18f, w * 1.15f, h * .32f, paint)
+            paint.color = Color.rgb(255, 226, 174)
             paint.textAlign = Paint.Align.RIGHT
             paint.typeface = Typeface.create("sans-serif-black", Typeface.BOLD)
-            paint.textSize = h * .065f
-            paint.setShadowLayer(8f, 2f, 3f, Color.argb(150, 0, 25, 40))
-            canvas.drawText("IING STD", w * .94f, h * .25f, paint)
+            paint.textSize = h * .052f
+            paint.setShadowLayer(7f, 2f, 2f, Color.argb(190, 0, 12, 24))
+            canvas.drawText("IING STD", w * .965f, h * .105f, paint)
             paint.clearShadowLayer()
         }
     }
