@@ -28,7 +28,7 @@ import java.util.Locale
 class MainActivity : Activity() {
     private val bg = Color.rgb(9, 16, 29)
     private val panel = Color.rgb(19, 31, 49)
-    private val tileColor = Color.rgb(25, 41, 62)
+    private val tileColor = Color.argb(168, 18, 34, 56)
     private val blue = Color.rgb(42, 76, 111)
     private val gold = Color.rgb(220, 184, 112)
     private val white = Color.rgb(242, 246, 252)
@@ -111,7 +111,7 @@ class MainActivity : Activity() {
         renderCategories()
 
         val scroll = ScrollView(this).apply { isFillViewport = true }
-        grid = GridLayout(this).apply { columnCount = 5; useDefaultMargins = false }
+        grid = GridLayout(this).apply { columnCount = 4; useDefaultMargins = false }
         scroll.addView(grid)
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
 
@@ -123,11 +123,11 @@ class MainActivity : Activity() {
         val wallpaper = ImageView(this).apply {
             setImageResource(com.iingstd.launcher.R.drawable.iing_wallpaper)
             scaleType = ImageView.ScaleType.CENTER_CROP
-            alpha = 0.78f
+            alpha = 0.68f
         }
         screen.addView(wallpaper, FrameLayout.LayoutParams(-1, -1))
         val shade = View(this).apply {
-            setBackgroundColor(Color.argb(92, 5, 13, 27))
+            setBackgroundColor(Color.argb(48, 5, 13, 27))
         }
         screen.addView(shade, FrameLayout.LayoutParams(-1, -1))
         screen.addView(root, FrameLayout.LayoutParams(-1, -1))
@@ -224,24 +224,24 @@ class MainActivity : Activity() {
                 setImageDrawable(info.loadIcon(packageManager))
                 scaleType = ImageView.ScaleType.FIT_CENTER
             }
-            tile.addView(icon, LinearLayout.LayoutParams(58, 58))
+            tile.addView(icon, LinearLayout.LayoutParams(82, 82))
             tile.addView(TextView(this).apply {
                 text = info.loadLabel(packageManager)
-                textSize = 12f
+                textSize = 14f
                 setTextColor(white)
                 gravity = Gravity.CENTER
                 maxLines = 1
                 ellipsize = android.text.TextUtils.TruncateAt.END
             }, LinearLayout.LayoutParams(-1, 30))
             tile.setOnKeyListener { _, keyCode, event ->
-                if (keyCode == KeyEvent.KEYCODE_DPAD_CENTER && event.action == KeyEvent.ACTION_DOWN && event.repeatCount > 0) {
+                if ((keyCode == KeyEvent.KEYCODE_DPAD_CENTER || keyCode == KeyEvent.KEYCODE_ENTER || keyCode == KeyEvent.KEYCODE_NUMPAD_ENTER) && event.action == KeyEvent.ACTION_DOWN && event.repeatCount > 0) {
                     showAppMenu(info)
                     true
                 } else false
             }
             val lp = GridLayout.LayoutParams().apply {
                 width = 0
-                height = 116
+                height = 150
                 columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f)
                 setMargins(6, 6, 6, 6)
             }
@@ -328,4 +328,23 @@ class MainActivity : Activity() {
         super.onResume()
         if (::grid.isInitialized) loadApps()
     }
-}
+
+    @Deprecated("Deprecated in Android")
+    override fun onBackPressed() {
+        if (selectedCategory != "Semua") {
+            selectedCategory = "Semua"
+            renderCategories()
+            renderApps()
+        } else {
+            if (::grid.isInitialized && grid.childCount > 0) grid.getChildAt(0).requestFocus()
+        }
+    }
+
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (::grid.isInitialized) {
+            selectedCategory = "Semua"
+            renderCategories()
+            loadApps()
+        }
+    }
